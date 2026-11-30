@@ -1,0 +1,1 @@
+openminion @ git+https://github.com/openminion/openminion.git@9204d66af6f897fa2d4c8d1a5d5b2ee353517775

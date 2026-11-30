@@ -1,0 +1,17 @@
+{
+  "agents": {
+    "readiness": {
+      "provider": "openai",
+      "default_channel": "console",
+      "provider_config_overrides": {
+        "base_url": "http://127.0.0.1:20128/v1",
+        "api_key_env": "NINEROUTER_API_KEY",
+        "model": "Otak-Rem-2"
+      },
+      "system_prompt": "You are a release-readiness checker.",
+      "thinking": "minimal"
+    }
+  },
+  "default_agent": "readiness",
+  "enabled_channels": ["console"]
+}

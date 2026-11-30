@@ -1,0 +1,11 @@
+{
+  "agents": {
+    "readiness": {
+      "provider": "echo",
+      "default_channel": "console",
+      "system_prompt": "You are a release-readiness checker."
+    }
+  },
+  "default_agent": "readiness",
+  "enabled_channels": ["console"]
+}

@@ -1,0 +1,7 @@
+.venv/
+.qc-venv/
+.openminion/
+__pycache__/
+*.pyc
+*.log
+.env
