@@ -1,7 +1,6 @@
 """Render a terminal replay of two captured real model runs."""
 from pathlib import Path
 import subprocess
-import tempfile
 import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
@@ -103,34 +102,37 @@ def main() -> None:
             "# The READY summary may say release-ready; that is advisory.",
         ],
         "Demo end. Both verdicts are from real model-backed runs.",
-        16,
+        32.1,
     )
 
-    with tempfile.TemporaryDirectory() as temporary:
-        temp = Path(temporary)
-        listing = []
-        for number, (lines, footer, seconds) in enumerate(scenes):
-            path = temp / f"frame-{number:04d}.png"
-            frame(lines, footer).save(path)
-            listing.append(f"file '{path}'\nduration {seconds:.3f}\n")
-        listing.append(f"file '{temp / f'frame-{len(scenes) - 1:04d}.png'}'\nduration 0.1\n")
-        playlist = temp / "frames.txt"
-        playlist.write_text("".join(listing))
-        duration = sum(item[2] for item in scenes)
-        if not 60 <= duration <= 300:
-            raise SystemExit(f"demo duration {duration:.1f}s is outside 1–5 minutes")
-        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-        subprocess.run(
-            [
-                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                "-f", "concat", "-safe", "0", "-i", str(playlist),
-                "-vf", f"fps={FPS},format=yuv420p",
-                "-c:v", "libx264", "-crf", "23", "-movflags", "+faststart",
-                str(OUTPUT),
-            ],
-            check=True,
-        )
-    print(f"{OUTPUT} {duration:.1f}s")
+    duration = sum(item[2] for item in scenes)
+    if not 60 <= duration <= 300:
+        raise SystemExit(f"demo duration {duration:.1f}s is outside 1–5 minutes")
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    process = subprocess.Popen(
+        [
+            ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+            "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{WIDTH}x{HEIGHT}",
+            "-framerate", str(FPS), "-i", "-",
+            "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "23", "-g", "1",
+            "-movflags", "+faststart", str(OUTPUT),
+        ],
+        stdin=subprocess.PIPE,
+    )
+    assert process.stdin is not None
+    frames_written = 0
+    try:
+        for lines, footer, seconds in scenes:
+            image_bytes = frame(lines, footer).tobytes()
+            frames_due = round((frames_written / FPS + seconds) * FPS) - frames_written
+            for _ in range(frames_due):
+                process.stdin.write(image_bytes)
+            frames_written += frames_due
+    finally:
+        process.stdin.close()
+    if process.wait() != 0:
+        raise SystemExit("ffmpeg failed to encode the demo")
+    print(f"{OUTPUT} {frames_written / FPS:.1f}s")
 
 
 if __name__ == "__main__":
