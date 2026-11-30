@@ -22,9 +22,10 @@ Configure an OpenMinion model provider. The SDK's [provider examples](https://gi
 
 ```bash
 OPENMINION_CONFIG=config.real.json python agent.py examples/incomplete-repo
+python agent.py examples/complete-repo --config config.real.json
 ```
 
-Or pass any OpenMinion config with `--config` and point at another local repository:
+`examples/incomplete-repo` is deliberately missing a license, tests, and CI, so the verdict is `NOT READY`. `examples/complete-repo` contains all four categories, so the verdict is `READY`. Or pass any OpenMinion config with `--config` and point at another local repository:
 
 ```bash
 python agent.py /path/to/repository --config /path/to/openminion-config.json
@@ -32,7 +33,7 @@ python agent.py /path/to/repository --config /path/to/openminion-config.json
 
 The checked path is resolved before the run. The tool reads **file names and metadata only**; it does not read source contents. Symlinks are ignored. The model is forced to call the tool, and the program fails if no tool call occurs. A fresh OpenMinion session is used for each run. The raw JSON is printed before model analysis.
 
-`example-output.txt` is the captured output of a real model-backed run against the included incomplete example. It should report a present README and missing license, tests, and CI. The `examples/incomplete-repo` fixture is deliberately incomplete. An actual run against the OpenMinion source repository also found all four categories, but did not execute its tests or CI.
+`example-output.txt` and `example-output-ready.txt` are captured outputs of real model-backed runs on 30 Nov 2026. The incomplete example reports a present README and missing license, tests, and CI. The complete example reports all four categories. The model summary is advisory: on the complete example it said the repository was release-ready, but the checker only confirmed file presence. It did not execute tests or CI.
 
 ## Tests
 
@@ -40,11 +41,11 @@ The checked path is resolved before the run. The tool reads **file names and met
 python -m unittest discover -s tests -v
 ```
 
-The six tests cover a complete repository, missing components, symlink rejection, an invalid path, and the application behavior when its required tool runs or is skipped. The last two use a fake `Agent` to test our application contract; they do not prove provider behavior. The real model run was tested with OpenMinion 0.1.24 on Python 3.12.16 using an OpenAI-compatible local router and the `Otak-Rem-2` model. The router is a development dependency; others may use any OpenMinion-compatible provider. Cortensor Portal was not used or tested because access was not available for this run.
+The seven tests cover a complete repository, missing components, the two checked-in example fixtures, symlink rejection, an invalid path, and the application behavior when its required tool runs or is skipped. The last two use a fake `Agent` to test our application contract; they do not prove provider behavior. The real model run was tested with OpenMinion 0.1.24 on Python 3.12.16 using an OpenAI-compatible local router and the `Otak-Rem-2` model. The router is a development dependency; others may use any OpenMinion-compatible provider. Cortensor Portal was not used or tested because access was not available for this run.
 
 The [latest GitHub Actions test run](https://github.com/iksanpolo/cortensor-h5-repo-readiness-agent/actions) is the public CI evidence. The checked-in `example-output.txt` captures one model-backed run; reviewers can reproduce the workflow with a compatible provider and their own credentials.
 
-The [65-second live terminal recording](demo/repo-readiness-live.mp4) shows the command running with a real model and the result it produced on 30 Nov 2026. The API key is loaded outside the recorded terminal; no key appears in the video. To rebuild the separate captioned recap from `example-output.txt`, install `demo/requirements.txt` and run `python demo/build_demo.py`.
+The [1-minute-29-second two-verdict demo](demo/repo-readiness-both.mp4) is the primary demo. It replays the two captured real runs, including both `NOT READY` and `READY`, and states that `READY` means file presence only. It is a terminal replay of captured output, not a desktop screen recording. No API key appears. Rebuild it with `python demo/build_both_demo.py` after installing `demo/requirements.txt`. The [65-second recording](demo/repo-readiness-live.mp4) is the earlier single incomplete run. Rebuild the separate captioned recap with `python demo/build_demo.py`.
 
 ## OpenMinion building blocks tested
 
@@ -71,7 +72,7 @@ The checker recognizes conventional top-level README and license names, test fil
 
 ## Demo
 
-The [live terminal recording](demo/repo-readiness-live.mp4) is the primary demo. It shows one continuous model-backed run and its result. The [90-second captioned recap](demo/repo-readiness-demo.mp4) replays the command and captured output; it is supplemental and is not a continuous recording. The raw output from an earlier run is in `example-output.txt` for comparison, so its wording may differ from the live recording while the checklist stays the same.
+The [1-minute-29-second two-verdict replay](demo/repo-readiness-both.mp4) is the primary demo. It shows both captured real runs and both verdicts. The [65-second recording](demo/repo-readiness-live.mp4) shows only the incomplete run. The [90-second captioned recap](demo/repo-readiness-demo.mp4) is supplemental and is not a continuous recording. Raw output is in `example-output.txt` and `example-output-ready.txt`.
 
 ## License
 

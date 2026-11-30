@@ -43,6 +43,15 @@ class RepositoryInspectionTests(unittest.TestCase):
             self.assertFalse(result["checks"]["readme"])
             self.assertNotIn("secret", str(result))
 
+    def test_checked_in_examples_match_demo_verdicts(self):
+        root = Path(__file__).resolve().parents[1] / "examples"
+        incomplete = inspect_repository(root / "incomplete-repo")
+        complete = inspect_repository(root / "complete-repo")
+        self.assertEqual(incomplete["verdict"], "NOT READY")
+        self.assertEqual(incomplete["checks"]["readme"], True)
+        self.assertEqual(complete["verdict"], "READY")
+        self.assertTrue(all(complete["checks"].values()))
+
     def test_missing_repository_fails(self):
         with self.assertRaises(ValueError):
             inspect_repository(Path("/no-such-repo-9d183c79"))
