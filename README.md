@@ -44,7 +44,7 @@ The six tests cover a complete repository, missing components, symlink rejection
 
 The [latest GitHub Actions test run](https://github.com/iksanpolo/cortensor-h5-repo-readiness-agent/actions) is the public CI evidence. The checked-in `example-output.txt` captures one model-backed run; reviewers can reproduce the workflow with a compatible provider and their own credentials.
 
-The [80-second live terminal recording](demo/repo-readiness-live.mp4) shows the command running with a real model and the result it produced on 30 Nov 2026. The API key is loaded outside the recorded terminal; no key appears in the video. To rebuild the separate captioned recap from `example-output.txt`, install `demo/requirements.txt` and run `python demo/build_demo.py`.
+The [65-second live terminal recording](demo/repo-readiness-live.mp4) shows the command running with a real model and the result it produced on 30 Nov 2026. The API key is loaded outside the recorded terminal; no key appears in the video. To rebuild the separate captioned recap from `example-output.txt`, install `demo/requirements.txt` and run `python demo/build_demo.py`.
 
 ## OpenMinion building blocks tested
 
