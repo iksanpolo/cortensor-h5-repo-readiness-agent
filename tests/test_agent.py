@@ -1,7 +1,12 @@
 from pathlib import Path
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
+import agent
 from agent import inspect_repository
 
 
@@ -41,6 +46,52 @@ class RepositoryInspectionTests(unittest.TestCase):
     def test_missing_repository_fails(self):
         with self.assertRaises(ValueError):
             inspect_repository(Path("/no-such-repo-9d183c79"))
+
+    def test_agent_run_requires_and_uses_inspection_tool(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "README.md").write_text("example\n")
+            test_case = self
+
+            class FakeAgent:
+                def __init__(self, **kwargs):
+                    test_case.assertEqual(kwargs["forced_tools"], ["check_repository"])
+                    test_case.assertEqual(kwargs["tools"], [agent.check_repository])
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_):
+                    return False
+
+                def run(self, _):
+                    agent.check_repository()
+                    return SimpleNamespace(text="The README is present; other checks are missing.")
+
+            with patch.object(agent, "Agent", FakeAgent), patch("sys.argv", ["agent.py", str(root)]), redirect_stdout(StringIO()):
+                self.assertEqual(agent.main(), 0)
+            self.assertEqual(agent.TOOL_CALLS, 1)
+            self.assertEqual(agent.TOOL_EVIDENCE["verdict"], "NOT READY")
+
+    def test_agent_run_fails_if_inspection_is_skipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            class FakeAgent:
+                def __init__(self, **_):
+                    pass
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_):
+                    return False
+
+                def run(self, _):
+                    return SimpleNamespace(text="Unsupported summary")
+
+            with patch.object(agent, "Agent", FakeAgent), patch("sys.argv", ["agent.py", directory]), redirect_stderr(StringIO()):
+                with self.assertRaises(SystemExit) as failure:
+                    agent.main()
+            self.assertEqual(failure.exception.code, 2)
 
 
 if __name__ == "__main__":

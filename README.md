@@ -40,9 +40,11 @@ The checked path is resolved before the run. The tool reads **file names and met
 python -m unittest discover -s tests -v
 ```
 
-The four tests cover a complete repository, missing components, symlink rejection, and an invalid path. They do not require a model account. The real model run was tested with OpenMinion 0.1.24 on Python 3.12.16 using an OpenAI-compatible local router and the `Otak-Rem-2` model. The router is a development dependency; others may use any OpenMinion-compatible provider.
+The six tests cover a complete repository, missing components, symlink rejection, an invalid path, and the application behavior when its required tool runs or is skipped. The last two use a fake `Agent` to test our application contract; they do not prove provider behavior. The real model run was tested with OpenMinion 0.1.24 on Python 3.12.16 using an OpenAI-compatible local router and the `Otak-Rem-2` model. The router is a development dependency; others may use any OpenMinion-compatible provider. Cortensor Portal was not used or tested because access was not available for this run.
 
-To rebuild the captioned demo from `example-output.txt`, install `demo/requirements.txt` and run `python demo/build_demo.py`. The video is a replay of captured output from a real model run, not a continuous screen recording.
+The [latest GitHub Actions test run](https://github.com/iksanpolo/cortensor-h5-repo-readiness-agent/actions) is the public CI evidence. The checked-in `example-output.txt` captures one model-backed run; reviewers can reproduce the workflow with a compatible provider and their own credentials.
+
+The [65-second live terminal recording](demo/repo-readiness-live.mp4) shows the command running with a real model and the result it produced on 30 Nov 2026. The API key is loaded outside the recorded terminal; no key appears in the video. To rebuild the separate captioned recap from `example-output.txt`, install `demo/requirements.txt` and run `python demo/build_demo.py`.
 
 ## OpenMinion building blocks tested
 
@@ -69,7 +71,7 @@ The checker recognizes conventional top-level README and license names, test fil
 
 ## Demo
 
-A short captioned video is provided with the submission. It displays a captured real model-backed run and labels its limits. The raw run output is also in `example-output.txt` for exact comparison.
+The [live terminal recording](demo/repo-readiness-live.mp4) is the primary demo. It shows one continuous model-backed run and its result. The [90-second captioned recap](demo/repo-readiness-demo.mp4) replays the command and captured output; it is supplemental and is not a continuous recording. The raw output from an earlier run is in `example-output.txt` for comparison, so its wording may differ from the live recording while the checklist stays the same.
 
 ## License
 
