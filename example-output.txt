@@ -16,4 +16,6 @@
 }
 
 Model analysis:
-readiness: Release status: **NOT READY**. `README.md` is present. No license, tests, or CI configuration were detected. Add a license, test suite, and CI configuration, then rerun the repository check. This check reports their presence only; it does not establish that tests or CI passed.
+readiness: Release readiness: **NOT READY** for `incomplete-repo`.
+
+`README.md` is present. The repository check found no license, tests, or CI configuration. Add a license, establish tests, and configure CI before release.
